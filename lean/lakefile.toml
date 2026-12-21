@@ -1,0 +1,7 @@
+name = "Translative3DV1"
+version = "1.0.0"
+defaultTargets = ["Translative3DV1"]
+
+[[lean_lib]]
+name = "Translative3DV1"
+leanOptions = { warningAsError = true }

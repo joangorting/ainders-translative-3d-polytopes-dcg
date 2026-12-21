@@ -1,0 +1,131 @@
+Toolchain: Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+=== lake --wfail build ===
+✔ [2/8] Built Translative3DV1.RatUtil (1.4s)
+✔ [3/8] Built Translative3DV1.ExactPD (1.0s)
+✔ [4/8] Built Translative3DV1.CertTruncatedCube (118s)
+✔ [5/8] Built Translative3DV1.CertCuboctahedron (119s)
+✔ [6/8] Built Translative3DV1.CertOctahedron (120s)
+✔ [7/8] Built Translative3DV1 (176ms)
+Build completed successfully (8 jobs).
+=== python3 -I verify_axioms.py ===
+'Translative3DV1.ldlt_quadForm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.choleskyDD_quadForm_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.checkCholeskyDDInt_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.checkCholeskyDDRat_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.tail_sos_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.tail_sos_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.checkPolySumZero_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.master_pi_lo_le_machin' does not depend on any axioms
+'Translative3DV1.master_pi32_lower_from_machin' does not depend on any axioms
+'Translative3DV1.translative_3d_master_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.all_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pivots_count' does not depend on any axioms
+'Translative3DV1.CertCuboctahedron.params_pos' does not depend on any axioms
+'Translative3DV1.CertCuboctahedron.tail_sos_poly_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.bound_formula_exact' does not depend on any axioms
+'Translative3DV1.CertCuboctahedron.bound_le_ceil' does not depend on any axioms
+'Translative3DV1.CertCuboctahedron.pd_W_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_W_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S1_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertCuboctahedron.pd_S2_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.all_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pivots_count' does not depend on any axioms
+'Translative3DV1.CertOctahedron.params_pos' does not depend on any axioms
+'Translative3DV1.CertOctahedron.tail_sos_poly_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.bound_formula_exact' does not depend on any axioms
+'Translative3DV1.CertOctahedron.bound_le_ceil' does not depend on any axioms
+'Translative3DV1.CertOctahedron.pd_W_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_W_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S1_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertOctahedron.pd_S2_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.all_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pivots_count' does not depend on any axioms
+'Translative3DV1.CertTruncatedCube.params_pos' does not depend on any axioms
+'Translative3DV1.CertTruncatedCube.tail_sos_poly_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.bound_formula_exact' does not depend on any axioms
+'Translative3DV1.CertTruncatedCube.bound_le_ceil' does not depend on any axioms
+'Translative3DV1.CertTruncatedCube.pd_W_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_W_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S1_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_A1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_A2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_Eg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_A2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_A1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_Eu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_T1u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_T2u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_T2g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Translative3DV1.CertTruncatedCube.pd_S2_T1g' depends on axioms: [propext, Classical.choice, Quot.sound]
+[LEAN AXIOM ALLOWLIST PASS] 118/118 declarations verified; axiom union = ['Classical.choice', 'Quot.sound', 'propext'] <= ['Classical.choice', 'Quot.sound', 'propext']
+=== lake env leanchecker --fresh Translative3DV1 ===
+LEAN_VERIFY_STATUS: PASS

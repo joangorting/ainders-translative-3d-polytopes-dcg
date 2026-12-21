@@ -1,0 +1,4 @@
+Environment: Python 3.13.12, NumPy 2.5.5, Darwin arm64
+[QUADRATURE CROSS-CHECK PASS] cuboctahedron (Q=54^3=157464 nodes, Python 3.13.12, NumPy 2.5.5): min(g_hat_grid)=+4.675e-03 (gate >= -1e-10), max|f_quad - f_cert|=2.105e-15 (gate < 1e-10, Gaussian-weighted across 9 points)!
+[QUADRATURE CROSS-CHECK PASS] octahedron (Q=54^3=157464 nodes, Python 3.13.12, NumPy 2.5.5): min(g_hat_grid)=+3.065e-04 (gate >= -1e-10), max|f_quad - f_cert|=2.665e-15 (gate < 1e-10, Gaussian-weighted across 8 points)!
+[QUADRATURE CROSS-CHECK PASS] truncated_cube (Q=54^3=157464 nodes, Python 3.13.12, NumPy 2.5.5): min(g_hat_grid)=+1.519e-04 (gate >= -1e-10), max|f_quad - f_cert|=1.443e-15 (gate < 1e-10, Gaussian-weighted across 8 points)!

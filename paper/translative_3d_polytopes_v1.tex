@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=3em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Computer-Assisted Upper Bounds for Translative Packings of Three-Dimensional Platonic and Archimedean Polytopes},
+  pdfauthor={Anders Houlberg}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\Oh}{O_h}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calW}{\mathcal{W}}
+
+\title{\textbf{Computer-Assisted Upper Bounds for Translative Packings\\of Three-Dimensional Platonic and Archimedean Polytopes}}
+\author{Anders Houlberg\\Ainders Math Lab, Copenhagen, Denmark\\\small\texttt{ORCID: 0009-0001-5943-3957}}
+\date{Version 1.0.0 --- 21 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish new computer-assisted upper bounds for the maximum translative packing density $\delta_T(K)$ of four fundamental three-dimensional convex polytopes with octahedral difference-body symmetry: the regular tetrahedron $T$, the regular cuboctahedron $K_{\mathrm{co}}$, the regular octahedron $K_{\mathrm{oct}}$, and the regular truncated cube $K_{\mathrm{tc}}$. Using three degree-$30$ ($d = 15$) $\Oh$-invariant Cohn--Elkies linear programming witnesses constructed in a Hermite polynomial basis with $\pi$-free rational Fourier algebra, we prove:
+\[
+  \delta_T(T) \le 0.367565074, \qquad
+  \delta_T(K_{\mathrm{co}}) \le 0.918912684,
+\]
+\[
+  \delta_T(K_{\mathrm{oct}}) \le 0.950481232, \qquad
+  \delta_T(K_{\mathrm{tc}}) \le 0.976556065.
+\]
+Every bound improves substantially upon all prior published peer-reviewed and thesis translative upper bounds---specifically Dostert, Guzm\'an, de Oliveira Filho, and Vallentin (2017, \emph{Discrete Comput.\ Geom.}~58, Table~6) and P\"utz (2016, reported in Dostert's dissertation Table~3.3)---as well as recent congruent ($\mathrm{SE}(3)$) upper-bound preprints. Relative to~\cite{Dostert2017}, Theorem~\ref{thm:main} closes $96.98\%$ of the gap to Groemer and Hoylman's optimal lattice density $\delta_L(T) = 18/49 \approx 0.367346939$ (respectively $45/49 \approx 0.918367347$ for $K_{\mathrm{co}}$), $87.81\%$ of the gap to Minkowski's $\delta_L(K_{\mathrm{oct}}) = 18/19 \approx 0.947368421$, and $73.93\%$ of the gap to Betke and Henk's $\delta_L(K_{\mathrm{tc}}) = 9/(5+3\sqrt{2}) \approx 0.973747688$.
+
+All three polynomial witnesses (certifying all four polytopes) are verified by three complementary, self-contained layers: (i) a zero-dependency exact rational ($\Q$) verifier in $\pi$-free rescaled coordinates $z = \sqrt{\pi}x$ with zero body inflation ($\alpha = 1$), (ii) a zero-\texttt{sorry}, pure-\texttt{Init} Lean~4 (\texttt{v4.33.1}) kernel check of all $90$ positive-definite Gram blocks ($2{,}913$ pivots), all $522$ tail sum-of-squares monomial zero-sums, and all rational bound/volume/Machin/$\sqrt{2}$ inequalities with programmatic standard-axiom enforcement, and (iii) a zero-FMA, hardware \texttt{FE\_UPWARD} C++17 pure-polynomial 3D Taylor-model certifier with per-thread gradual-underflow checks (\texttt{DAZ}/\texttt{FTZ} rejection) and exact \texttt{\_\_int128} binary-tree accounting whose C++17 3D branch-and-bound certification phase completes across all four polytopes combined in $40.4$ milliseconds on eight CPU threads (excluding compilation, disassembly audit, Python exact/quadrature verification, and Lean kernel checks).
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A \emph{translative packing} of a compact convex body $K \subset \R^3$ with nonempty interior is a collection $\{K + v : v \in \Lambda\}$ of translates whose interiors are pairwise disjoint. Its upper density is
+\[
+  \delta(K, \Lambda) \;=\; \limsup_{R \to \infty} \frac{\vol\bigl(B_R \cap \bigcup_{v \in \Lambda} (K + v)\bigr)}{\vol(B_R)},
+\]
+where $B_R = \{x \in \R^3 : \|x\|_2 \le R\}$, and the \emph{maximum translative packing density} is $\delta_T(K) = \sup_\Lambda \delta(K, \Lambda)$. When $\Lambda$ is restricted to a lattice in $\R^3$, the resulting maximum is the lattice packing density $\delta_L(K) \le \delta_T(K)$. Notice that translative packings do not permit rotations of $K$; for non-spherical bodies, the congruent packing density $\delta_C(K)$ can strictly exceed $\delta_T(K)$ (for instance, regular tetrahedra admit congruent packings of density $4000/4671 > 0.856$ as recorded in~\cite{Zong2014}, whereas $\delta_L(T) = 18/49 \approx 0.367347$ and the translative upper bound $\delta_T(T) \le 0.367565074$ of Theorem~\ref{thm:main} strictly separates $\delta_T(T) < \delta_C(T)$).
+
+A central open question in discrete geometry is whether $\delta_T(K) = \delta_L(K)$ holds for the classical three-dimensional Platonic and Archimedean solids. Exact lattice optima have been known for decades: Minkowski~\cite{Minkowski1904} proved $\delta_L(K_{\mathrm{oct}}) = 18/19 \approx 0.947368421$; Groemer~\cite{Groemer1962} constructed the lattice packing of density $18/49$ for the regular tetrahedron and identified the difference-body gap in Minkowski's earlier tetrahedral argument, after which Hoylman~\cite{Hoylman1970} proved optimality $\delta_L(T) = 18/49 \approx 0.367346939$ (and equivalently $\delta_L(K_{\mathrm{co}}) = 45/49 \approx 0.918367347$); and Betke and Henk~\cite{BetkeHenk2000} determined $\delta_L(K_{\mathrm{tc}}) = 9/(5+3\sqrt{2}) \approx 0.973747688$ via their lattice-packing algorithm for centrally symmetric polytopes. On the upper-bound side, Zong~\cite{Zong2014} obtained the geometric translative bound $\delta_T(K_{\mathrm{co}}) \le \frac{90\sqrt{10}}{95\sqrt{10}-4} \approx 0.960152714$ for the regular cuboctahedron (implying $\delta_T(T) \le 0.384061086$ for the regular tetrahedron). Subsequently, Dostert, Guzm\'an, de Oliveira Filho, and Vallentin~\cite{Dostert2017} adapted the Cohn--Elkies~\cite{CohnElkies2003} linear programming framework to $\Oh$-invariant polynomials of degree $2d = 26$ ($d=13$), establishing the best published peer-reviewed translative bounds for $T$, $K_{\mathrm{co}}$, $K_{\mathrm{oct}}$, and $K_{\mathrm{tc}}$ (Table~6 of~\cite{Dostert2017}). In a Master's thesis, P\"utz~\cite{Putz2016} (as reported in Dostert's dissertation~\cite{DostertThesis}, Table~3.3) sharpened the regular tetrahedron bound to $0.368333384$ (implying $0.920833460$ for $K_{\mathrm{co}}$) and the regular truncated cube bound to $0.980578583$, while Dostert's dissertation table retains $0.972912750$ unchanged for the regular octahedron. In addition, recent companion preprints by the present author establish congruent ($\mathrm{SE}(3)$) packing upper bounds $\delta_C(K_{\mathrm{oct}}) \le 0.972854901$~\cite{Houlberg2026Oct} and $\delta_C(K_{\mathrm{co}}) \le 0.960157007$~\cite{Houlberg2026Co}, which also apply to translative packings by inclusion $\delta_T(K) \le \delta_C(K)$; Theorem~\ref{thm:main} sharpens these substantially in the translative setting.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+The maximum translative packing densities of the regular tetrahedron $T$, regular cuboctahedron $K_{\mathrm{co}}$, regular octahedron $K_{\mathrm{oct}}$, and regular truncated cube $K_{\mathrm{tc}}$ in $\R^3$ satisfy
+\begin{align*}
+  \delta_T(T) &\;\le\; 0.367565074, \\
+  \delta_T(K_{\mathrm{co}}) &\;\le\; 0.918912684, \\
+  \delta_T(K_{\mathrm{oct}}) &\;\le\; 0.950481232, \\
+  \delta_T(K_{\mathrm{tc}}) &\;\le\; 0.976556065.
+\end{align*}
+\end{theorem}
+
+Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} against optimal lattice packings and all prior published peer-reviewed and thesis translative upper bounds (with the companion congruent preprints noted in the caption).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Body $K$ & Optimal $\delta_L(K)$ & Dostert 2017 & Thesis Prior & \textbf{Theorem~\ref{thm:main}} & Drop vs.\ \cite{Dostert2017} & Gap vs.\ \cite{Dostert2017} \\
+\midrule
+Tetrahedron $T$ & $18/49 \approx 0.367346939$ & $0.374568355$ & $0.368333384$~\cite{Putz2016,DostertThesis} & $\mathbf{0.367565074}$ & $-0.007003281$ & $96.98\%$ \\
+Cuboctahedron $K_{\mathrm{co}}$ & $45/49 \approx 0.918367347$ & $0.936420888$ & $0.920833460$~\cite{Putz2016,DostertThesis} & $\mathbf{0.918912684}$ & $-0.017508204$ & $96.98\%$ \\
+Octahedron $K_{\mathrm{oct}}$ & $18/19 \approx 0.947368421$ & $0.972912750$ & --- & $\mathbf{0.950481232}$ & $-0.022431518$ & $87.81\%$ \\
+Trunc.\ Cube $K_{\mathrm{tc}}$ & $\frac{9}{5+3\sqrt{2}} \approx 0.973747688$ & $0.984519783$ & $0.980578583$~\cite{Putz2016,DostertThesis} & $\mathbf{0.976556065}$ & $-0.007963718$ & $73.93\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of Theorem~\ref{thm:main} ($d=15$, degree $30$) against optimal lattice densities $\delta_L(K)$ (Minkowski~\cite{Minkowski1904}, Groemer~\cite{Groemer1962}, Hoylman~\cite{Hoylman1970}, Betke--Henk~\cite{BetkeHenk2000}), Dostert et al.~\cite[Table~6]{Dostert2017} (with the cuboctahedron figure obtained via Proposition~\ref{prop:tet-co} and upward rounding), and stronger thesis bounds from P\"utz~\cite{Putz2016} via Dostert's dissertation~\cite[Table~3.3]{DostertThesis} (which leaves the octahedron entry $0.972912750$ unchanged). Zong's~\cite{Zong2014} geometric translative bound $\frac{90\sqrt{10}}{95\sqrt{10}-4} \le 0.960152714$ applies to $K_{\mathrm{co}}$ (and $\le 0.384061086$ to $T$); companion congruent ($\mathrm{SE}(3)$) preprints~\cite{Houlberg2026Oct,Houlberg2026Co} prove $\delta_C(K_{\mathrm{oct}}) \le 0.972854901$ and $\delta_C(K_{\mathrm{co}}) \le 0.960157007$ (implying the same translative upper bounds by inclusion). ``Gap vs.\ \cite{Dostert2017}'' measures $(\text{Dostert} - \text{Ours}) / (\text{Dostert} - \delta_L)$; relative to the stronger P\"utz/Dostert-thesis baselines, Theorem~\ref{thm:main} closes $77.89\%$ of the remaining gap for $T$ and $K_{\mathrm{co}}$ and $58.89\%$ ($-0.004022518$) for $K_{\mathrm{tc}}$.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Why These Bounds Improve Sharply and Verify Orders of Magnitude Faster}
+Four compounding bottlenecks limited~\cite{Dostert2017} to degree $26$ and long MPFI verification runs (several weeks for the regular octahedron, and less than two days each for the other bodies); our construction and verification pipeline removes all four simultaneously (the optimization-side observations in items~1--2 below describe how the witnesses were discovered offline using Clarabel~\cite{Clarabel}, whereas all proofs rely solely on the self-contained verification bundle):
+\begin{enumerate}
+  \item \textbf{Tuned Gaussian scale $c$ (empirical witness-construction observation):} Fixing the circumradius of $K - K$ to $1$ with Gaussian weight $e^{-\pi\|x\|^2}$ ($c=1$) can mismatch the oscillation scale of high-degree Hermite polynomials for polytopes with small inradius-to-circumradius ratio (e.g.\ $r_{\mathrm{in}}/R_{\mathrm{circ}} = 1/\sqrt{3}$ for $K_{\mathrm{oct}}$). In our offline SDP experiments, tuning the rescaling parameter $q$ (or $R_{\mathrm{poly}}$) substantially improved the degree-$30$ feasible objective.
+  \item \textbf{Dyadic-scaled $\Oh$ Hermite basis:} Replacing monomial invariant bases $\theta_1^i \theta_2^j \theta_3^k$ by the dyadic-scaled physicist's Hermite basis $\tilde{\phi}_a(w) = H_a(w)/D_a$ (orthogonal under the Gaussian polynomial measure $e^{-w^2}\,dw$, whereas the scaled functions $H_a(\sqrt{2}w)e^{-w^2}$ are the 1D Fourier eigenfunctions) kept offline Clarabel~\cite{Clarabel} solves numerically well-behaved at degree $30$ ($d=15$) while preserving exact rational Fourier transform algebra via Lemma~\ref{lem:fourier-prod}.
+  \item \textbf{Zero body inflation ($\alpha = 1$) with facet-aligned charts:} For the polytopes compared in Table~\ref{tab:comparison}, Dostert et al.\ inflated the difference body by $\alpha \in [1.001, 1.02]$ (sacrificing up to $\alpha^3 - 1 \approx 6.12\%$ density on $T$ and $K_{\mathrm{co}}$) to avoid boundary singularities. We eliminate body inflation completely ($\alpha = 1$), place only the outer tail-SOS sphere roughly $0.5\%$ outside the circumsphere of $D$ (exact factor $201/200$ for $K_{\mathrm{co}}$ and $K_{\mathrm{oct}}$, and $\approx 1.00486$ for $K_{\mathrm{tc}}$, with zero volume loss), and certify the compact Weyl-chamber exterior via two exact facet-aligned linear charts enhanced with a tangent-Lagrange facet relaxation (Lemma~\ref{lem:tangent-lagrange}).
+  \item \textbf{$\pi$-free exact rational rescaling and pure-polynomial evaluation:} Rescaling to $z = \sqrt{\pi}x$ and expressing $P(z)$ in the exact dyadic even-Hermite polynomial basis $q_k(z^2) = H_{2k}(\sqrt{2}z)/D_{2k} \in \Q[z^2]$ eliminates every power of $\pi$, every square root in the polynomial algebra, and every call to $\exp(\cdot)$ inside the C++17 certifier; its 3D branch-and-bound certification phase completes across all four polytopes combined in $40.4$ milliseconds on $8$ threads of Apple Silicon (M4 Max, \texttt{clang++}).
+\end{enumerate}
+
+\section{Translative Cohn--Elkies Bound and Difference-Body Geometry}
+
+\subsection{The Translative Linear Programming Bound}
+We normalize the Fourier transform by $\widehat{f}(u) = \int_{\R^3} f(x)\, e^{-2\pi i \langle x, u\rangle}\, dx$, with inverse $\calF^{-1}[\widehat{f}](x) = \int_{\R^3} \widehat{f}(u)\, e^{2\pi i \langle x, u\rangle}\, du$. For any convex body $K \subset \R^3$, let $D := K - K = \{a - b : a, b \in K\}$ denote its centrally symmetric \emph{difference body}. Two translates $K + v_1$ and $K + v_2$ have disjoint interiors if and only if $v_1 - v_2 \notin \interior(D)$.
+
+\begin{theorem}[Translative Cohn--Elkies Bound~\cite{CohnElkies2003,Dostert2017}]\label{thm:ce}
+Let $K \subset \R^3$ be a compact convex body with nonempty interior and difference body $D = K - K$. Suppose $f : \R^3 \to \R$ is a Schwartz function (in particular, $f(x) = P(\sqrt{\pi}x) e^{-\pi\|x\|^2}$ for a polynomial $P$) satisfying:
+\begin{enumerate}
+  \item $f(0) > 0$ and $\widehat{f}(0) > 0$,
+  \item $\widehat{f}(u) \ge 0$ for all $u \in \R^3$,
+  \item $f(x) \le 0$ for all $x \in \R^3 \setminus \interior(D)$.
+\end{enumerate}
+Then the maximum translative packing density of $K$ satisfies
+\[
+  \delta_T(K) \;\le\; \vol(K)\,\frac{f(0)}{\widehat{f}(0)}.
+\]
+\end{theorem}
+
+\begin{proof}
+By standard approximation of arbitrary translative packings by periodic packings (see~\cite[Appendix~A]{CohnElkies2003} for spheres; for any compact convex body $K$ and any packing of ball-based upper density $\delta$, choosing $1 \ll L \ll R$ with a ball $B_R$ of density $\ge \delta - \varepsilon$ and partitioning $B_R$ into cubes of side $L$ loses $O(L/R)$ at the ball boundary, so averaging produces a cube of side $L$ with packing density $\ge \delta - 2\varepsilon$; discarding translates meeting a boundary collar of fixed thickness $\operatorname{diam}(K)$ loses $O(1/L)$ and yields a periodic packing of density $\ge \delta - 3\varepsilon$), it suffices to bound the density of any periodic translative packing $\{K + v : v \in \Lambda + T_0\}$, where $\Lambda \subset \R^3$ is a full-rank lattice and $T_0 = \{t_1, \dots, t_N\}$ is a finite set of translation shifts with $(t_j - t_k) + \lambda \notin \interior(D)$ whenever $(j, \lambda) \ne (k, 0)$. The density of this periodic packing is $\delta = N \vol(K) / \det(\Lambda)$. Since $f$ is Schwartz, the Poisson summation formula gives
+\[
+  \sum_{j,k=1}^N \sum_{\lambda \in \Lambda} f(t_j - t_k + \lambda)
+  \;=\; \frac{1}{\det(\Lambda)} \sum_{u \in \Lambda^*} \widehat{f}(u) \left|\sum_{j=1}^N e^{2\pi i \langle t_j, u \rangle}\right|^2,
+\]
+where $\Lambda^*$ is the dual lattice. On the left-hand side, the $N$ diagonal terms with $j=k$ and $\lambda=0$ each equal $f(0)$, while every remaining term has $t_j - t_k + \lambda \notin \interior(D)$ and is therefore $\le 0$; hence the left-hand side is at most $N f(0)$. On the right-hand side, $\widehat{f}(u) \ge 0$ for all $u \in \Lambda^*$, so discarding all terms with $u \ne 0$ yields a lower bound of $N^2 \widehat{f}(0) / \det(\Lambda)$. Consequently,
+\[
+  \frac{N^2 \widehat{f}(0)}{\det(\Lambda)} \;\le\; N f(0)
+  \quad\Longrightarrow\quad
+  \delta \;=\; \frac{N \vol(K)}{\det(\Lambda)} \;\le\; \vol(K)\,\frac{f(0)}{\widehat{f}(0)}. \qedhere
+\]
+\end{proof}
+
+\subsection{Exact Difference-Body Theorem for Regular Tetrahedra and Cuboctahedra}
+
+\begin{proposition}[Exact Difference-Body Equivalence]\label{prop:tet-co}
+Let $T$ be the regular tetrahedron with vertex set $\{(1,1,1),\, (1,-1,-1),\, (-1,1,-1),\, (-1,-1,1)\}$, and define the regular cuboctahedron
+\[
+  K_{\mathrm{co}} \;=\; \{y \in \R^3 : |y_i| \le 1\ (i=1,2,3),\; |y_1|+|y_2|+|y_3| \le 2\}.
+\]
+Then:
+\begin{enumerate}
+  \item $T - T = 2 K_{\mathrm{co}} = K_{\mathrm{co}} - K_{\mathrm{co}}$;
+  \item $\vol(T) = \frac{8}{3}$, $\vol(K_{\mathrm{co}}) = \frac{20}{3}$, and $\vol(T - T) = \frac{160}{3} = 20\,\vol(T)$;
+  \item $\delta_T(T) = \frac{2}{5}\,\delta_T(K_{\mathrm{co}})$ and $\delta_L(T) = \frac{2}{5}\,\delta_L(K_{\mathrm{co}})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $T - T$ is the convex hull of $\{v - w : v, w \in \operatorname{vert}(T)\}$, its nonzero pairwise vertex differences are precisely the $12$ vectors obtained by permuting $(\pm 2, \pm 2, 0)$ (every pair of distinct vertices of $T$ agrees in one coordinate and differs by $\pm 2$ in the other two). On the other hand, the vertices of $2 K_{\mathrm{co}} = \{|y_i| \le 2,\; |y_1|+|y_2|+|y_3| \le 4\}$ are precisely these same $12$ permutations of $(\pm 2, \pm 2, 0)$. Because $K_{\mathrm{co}}$ is centrally symmetric ($-K_{\mathrm{co}} = K_{\mathrm{co}}$), $K_{\mathrm{co}} - K_{\mathrm{co}} = 2 K_{\mathrm{co}} = T - T$.
+
+For volumes, $T$ is obtained from the cube $[-1,1]^3$ (volume $8$) by removing four disjoint right-angled corner tetrahedra each of leg length $2$ and volume $\frac{1}{6} \cdot 2^3 = \frac{4}{3}$, giving $\vol(T) = 8 - 4 \cdot \frac{4}{3} = \frac{8}{3}$. Similarly, $K_{\mathrm{co}}$ is obtained from $[-1,1]^3$ by removing eight disjoint corner tetrahedra each of leg length $1$ and volume $\frac{1}{6}$, giving $\vol(K_{\mathrm{co}}) = 8 - \frac{8}{6} = \frac{20}{3}$ and $\vol(T - T) = 8 \vol(K_{\mathrm{co}}) = \frac{160}{3} = 20 \vol(T)$.
+
+Finally, a set $\Lambda \subset \R^3$ defines a valid translative packing of $T$ if and only if $(\Lambda - \Lambda) \setminus \{0\}$ is disjoint from $\interior(T - T) = \interior(K_{\mathrm{co}} - K_{\mathrm{co}})$, i.e.\ if and only if $\Lambda$ defines a valid translative packing of $K_{\mathrm{co}}$. For either body $A \in \{T, K_{\mathrm{co}}\}$, uniform separation of centers by an interior ball of $D$ implies that only centers lying in a fixed-width shell around $\partial B_R$ can contribute partial volume, and their count is $O(R^2)$; hence $\vol\bigl(B_R \cap \bigcup_{v \in \Lambda}(A + v)\bigr) = \#(\Lambda \cap B_R)\vol(A) + O(R^2)$. Dividing by $\vol(B_R)$ and taking $\limsup_{R \to \infty}$ preserves the exact volume ratio $\vol(T)/\vol(K_{\mathrm{co}}) = (8/3)/(20/3) = 2/5$ for every packing $\Lambda$, so $\delta(T, \Lambda) = \frac{2}{5}\delta(K_{\mathrm{co}}, \Lambda)$; taking suprema over all translative (respectively lattice) center sets yields $\delta_T(T) = \frac{2}{5}\delta_T(K_{\mathrm{co}})$ and $\delta_L(T) = \frac{2}{5}\delta_L(K_{\mathrm{co}})$.
+\end{proof}
+
+\subsection{Exact Rescaled Polytope Parameters in \texorpdfstring{$z = \sqrt{\pi}x$}{z = sqrt(pi) x}}
+
+Passing to the rescaled variable $z = \sqrt{\pi} x$, if $D_z := \sqrt{\pi} D$ is the rescaled difference body and $K_z := \sqrt{\pi} K$, then $\vol(K) = \pi^{-3/2} \vol(K_z)$ and Theorem~\ref{thm:ce} becomes
+\begin{equation}\label{eq:ce-z}
+  \delta_T(K) \;\le\; \frac{\vol(K_z)}{\pi^{3/2}} \cdot \frac{P(0)}{\widehat{P}(0)},
+\end{equation}
+where $f(x) = P(z) e^{-\|z\|^2}$ and $\widehat{f}(u) = \widehat{P}(w) e^{-\|w\|^2}$ with $w = \sqrt{\pi} u$. All three $\Oh$-symmetric difference bodies $D_z$ have exact rational scale parameters and rational squared tail radii $R_{\mathrm{tail}}^2 \in \Q$ (note that while squared radii and facet planes below are rational for $K_{\mathrm{co}}$ and $K_{\mathrm{oct}}$, the Euclidean radii themselves can be irrational, e.g.\ $R_{\mathrm{poly}} = \sqrt{2}\,q$ for $K_{\mathrm{co}}$; for $K_{\mathrm{tc}}$ the sum facet threshold $(1+\sqrt{2})q$ and $R_{\mathrm{poly}}^2 = (5-2\sqrt{2})q^2$ lie in $\Q(\sqrt{2})$, while $R_{\mathrm{tail}}^2 \in \Q$ remains purely rational):
+\begin{itemize}
+  \item \textbf{Cuboctahedron \& Tetrahedron:} $D_z = \{|z_i| \le q,\; |z_1|+|z_2|+|z_3| \le 2q\}$ with $q = \frac{21}{10} \in \Q$. Here the squared circumradius is $R_{\mathrm{poly}}^2 = 2 q^2 = \frac{441}{50} \in \Q$ (so $R_{\mathrm{poly}} = \sqrt{2}\,q$), the squared outer tail radius is $R_{\mathrm{tail}}^2 = 2 \bigl(\frac{201}{200} q\bigr)^2 = \frac{17816841}{2000000} \in \Q$, $\vol(K_{\mathrm{co},z}) = \frac{5}{6} q^3 = \frac{3087}{400} \in \Q$, and $\vol(T_z) = \frac{1}{3} q^3 = \frac{3087}{1000} \in \Q$. Zero irrational numbers appear in the facet thresholds, squared radii, polynomial $P(z)$, or tail-SOS identity.
+  \item \textbf{Regular Octahedron:} $D_z = \{|z_1|+|z_2|+|z_3| \le R_{\mathrm{poly}}\}$ with $R_{\mathrm{poly}} = \frac{31}{10} \in \Q$. Here $R_{\mathrm{poly}}^2 = \frac{961}{100} \in \Q$, $R_{\mathrm{tail}}^2 = \bigl(\frac{201}{200} R_{\mathrm{poly}}\bigr)^2 = \frac{38825361}{4000000} \in \Q$, and $\vol(K_{\mathrm{oct},z}) = \frac{1}{6} R_{\mathrm{poly}}^3 = \frac{29791}{6000} \in \Q$. Again, zero irrational numbers appear in the facet threshold, radii, polynomial, or tail-SOS identity.
+  \item \textbf{Regular Truncated Cube:} $K_{\mathrm{tc}}$ is centrally symmetric, obtained from $[-1,1]^3$ by truncating all $8$ corners by $|y_1|+|y_2|+|y_3| \le 1 + \sqrt{2}$ (corner leg $t = 2 - \sqrt{2}$), giving $\vol(K_{\mathrm{tc}}) = 8 - \frac{4}{3}(2-\sqrt{2})^3 = \frac{56}{3}(\sqrt{2}-1)$ and squared circumradius $1 + 1 + (\sqrt{2}-1)^2 = 5 - 2\sqrt{2}$. Scaling $D_z = \{|z_i| \le q,\; |z_1|+|z_2|+|z_3| \le (1+\sqrt{2})q\}$ with $q = \frac{21}{10} \in \Q$ gives $\vol(K_{\mathrm{tc},z}) = \frac{7}{3}(\sqrt{2}-1) q^3 = \frac{21609}{1000}(\sqrt{2}-1)$ and $R_{\mathrm{poly}}^2 = (5 - 2\sqrt{2}) q^2$. Choosing the pure rational squared tail radius $R_{\mathrm{tail}}^2 = \frac{967}{100} \in \Q$ (so $R_{\mathrm{tail}}/R_{\mathrm{poly}} \approx 1.00486$), we have $R_{\mathrm{poly}}^2 < R_{\mathrm{tail}}^2$ identically via the integer inequality
+  \[
+    (5 q^2 - R_{\mathrm{tail}}^2)^2 = \left(\frac{1238}{100}\right)^2 = \frac{1532644}{10000} \;<\; \frac{1555848}{10000} = 8 q^4.
+  \]
+  Consequently, the entire Gram witness, polynomial $P(z)$, and tail-SOS identity for $K_{\mathrm{tc}}$ also live $100\%$ inside $\Q$; $\sqrt{2}$ enters solely through an exact positive rational bracket $0 < s_{2,\mathrm{lo}} < s_{2,\mathrm{hi}}$, $s_{2,\mathrm{lo}}^2 < 2 < s_{2,\mathrm{hi}}^2$ verified in both Layer~1 and Lean~4 (using $s_{2,\mathrm{lo}}$ conservatively for the sum-facet threshold $h_2$ and $s_{2,\mathrm{hi}}$ conservatively for the volume upper bound).
+\end{itemize}
+
+\section{\texorpdfstring{$\pi$}{Pi}-Free Rational Hermite Algebra and Exact Tail-SOS}
+
+\subsection{Exact 1D Fourier Product Formula}
+Let $H_a(w)$ denote the $a$-th physicist's Hermite polynomial ($H_0(w)=1$, $H_1(w)=2w$, $H_{a+1}(w)=2w H_a(w) - 2a H_{a-1}(w)$), which satisfies the generating identity $\sum_{a=0}^\infty H_a(w) \frac{s^a}{a!} = e^{2sw - s^2}$.
+
+\begin{lemma}[$\pi$-Free Rational Fourier Transform of Hermite Products]\label{lem:fourier-prod}
+For all integers $a, b \ge 0$ with $a + b$ even,
+\[
+  \calF^{-1}\bigl[H_a(\sqrt{\pi}\cdot) H_b(\sqrt{\pi}\cdot) e^{-\pi(\cdot)^2}\bigr](x)
+  \;=\; F_{a,b}(\sqrt{\pi}x)\, e^{-\pi x^2},
+\]
+where $F_{a,b}(z) \in \Q[z]$ is the exact even rational polynomial
+\[
+  F_{a,b}(z) \;=\; (-4)^{(a+b)/2} \sum_{k=0}^{\min(a,b)} \binom{a}{k}\binom{b}{k} k! \left(-\frac{1}{2}\right)^k z^{a+b-2k}.
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the bivariate generating function
+\[
+  G(s, t; x) \;=\; \int_{\R} e^{2 s \sqrt{\pi} u - s^2} e^{2 t \sqrt{\pi} u - t^2} e^{-\pi u^2 + 2\pi i x u}\, du.
+\]
+Substituting $w = \sqrt{\pi} u$, $z = \sqrt{\pi} x$ ($du = \pi^{-1/2} dw$), and completing the square in the exponent $-w^2 + 2(s + t + iz)w - s^2 - t^2 = -(w - (s+t+iz))^2 + 2st + 2iz(s+t) - z^2$, the Gaussian integral evaluates to
+\[
+  G(s, t; x) \;=\; e^{-z^2} e^{2st} e^{2iz(s+t)}
+  \;=\; e^{-z^2} \sum_{k=0}^\infty \frac{(2st)^k}{k!} \sum_{p=0}^\infty \frac{(2izs)^p}{p!} \sum_{q=0}^\infty \frac{(2izt)^q}{q!}.
+\]
+Extracting the coefficient of $\frac{s^a t^b}{a! b!}$ yields
+\begin{align*}
+  F_{a,b}(z)
+  &\;=\; \sum_{k=0}^{\min(a,b)} \frac{a! b!}{k! (a-k)! (b-k)!} 2^k (2iz)^{a+b-2k} \\
+  &\;=\; (2i)^{a+b} \sum_{k=0}^{\min(a,b)} \binom{a}{k}\binom{b}{k} k! \left(-\frac{1}{2}\right)^k z^{a+b-2k}.
+\end{align*}
+Since $a+b$ is even, $(2i)^{a+b} = (-4)^{(a+b)/2} \in \Z$, so $F_{a,b} \in \Q[z]$ with zero factors of $\pi$.
+\end{proof}
+
+To keep rational coefficients well-scaled through degree $d = 15$, we introduce the exact power-of-two dyadic scale $D_a := 2^{\lfloor \frac{1}{2}\log_2(2^a a!)\rfloor}$ and define $\tilde{\phi}_a(w) := H_a(w)/D_a \in \Q[w]$. Its $L^2(\pi^{-1/2} e^{-w^2}\, dw)$ norm lies in $[1, 2)$, matching the scaling of the $e^{-w^2}$-orthonormal Hermite basis while remaining strictly dyadic rational.
+
+\subsection{Exact Rational 10-Irrep \texorpdfstring{$\Oh$}{Oh} Decomposition and Tail-SOS Identity}
+The full octahedral group $\Oh$ (order $48$) acts on $\mathcal{P}_{\le d}(\R^3)$ (dimension $\binom{d+3}{3} = 816$ at $d=15$) via signed coordinate permutations, decomposing into $10$ real irreducible representations: $A_{1g}(1)$, $A_{2g}(1)$, $E_g(2)$, $A_{2u}(1)$, $A_{1u}(1)$, $E_u(2)$, $T_{1u}(3)$, $T_{2u}(3)$, $T_{2g}(3)$, and $T_{1g}(3)$. Grouping 3D basis triples $(a,b,c)$ with $a+b+c \le d$ by parity pattern (all-even, all-odd, one-odd/two-even, one-even/two-odd) and $S_3$-orbit structure yields explicit basis vectors $v_{\pi,r,i}(w)$ in $\tilde{\phi}_a(w_1)\tilde{\phi}_b(w_2)\tilde{\phi}_c(w_3)$ with purely integer linear combinations. For the $2$-dimensional irreps $E_g$ and $E_u$, absorbing a factor of $3$ into the second coordinate of each antisymmetric $S_3$-copy puts all copies in a common positive component metric $\operatorname{diag}(1, 1/3)$: writing $\tilde{v}_{\pi,r}(w) = (v_{\pi,r,1}(w),\, \kappa_r v_{\pi,r,2}(w))$ with $\kappa_r = 1$ for symmetric copies and $\kappa_r = 3$ for antisymmetric copies, the inner product $\langle \tilde{v}_{\pi,r}, \tilde{v}_{\pi,s}\rangle_{\operatorname{diag}(1,1/3)}$ yields rational component weights $c(r,s) = (1, 1/3)$ for symmetric--symmetric pairs, $(1, 3)$ for antisymmetric--antisymmetric pairs, and $(1, 1)$ for mixed pairs. Consequently, for any family of symmetric positive-definite matrices $M = \{M_\pi\}_{\pi \in \widehat{\Oh}}$ with $M_\pi \in \Q^{m_\pi \times m_\pi}$, the associated $\Oh$-invariant Gram polynomial
+\[
+  \mathcal{G}(M; x) \;=\; \sum_{\pi \in \widehat{\Oh}} \sum_{r,s=1}^{m_\pi} (M_\pi)_{r,s} \sum_{i=1}^{d_\pi} c_i(r, s)\, v_{\pi,r,i}(x)\, v_{\pi,s,i}(x)
+\]
+is an explicit sum of squares over $\R$ (hence $\mathcal{G}(M; x) \ge 0$ for all $x \in \R^3$) while lying identically in $\Q[x_1,x_2,x_3]^{\Oh}$. Setting $\widehat{P}(w) := \mathcal{G}(W; w)$ (degree $\le 2d$), its exact inverse Fourier transform $P(z) \in \Q[z_1,z_2,z_3]^{\Oh}$ is computed via Lemma~\ref{lem:fourier-prod} using pure rational arithmetic. Similarly, we define the two tail-SOS Gram forms $Q_1(z) := \mathcal{G}(S_1; z)$ (from degree-$\le (d-1)$ blocks $S_{1,\pi}$) and $Q_2(z) := \mathcal{G}(S_2; z)$ (from degree-$\le d$ blocks $S_{2,\pi}$). At $d = 15$, the space of $\Oh$-invariant even polynomials of degree $\le 30$ has dimension $M = 174$, the $10$ blocks of degree $d=15$ ($W_\pi$ and $S_{2,\pi}$) have total size $\sum_\pi m_\pi = 342$ (largest block $T_{1u}$ of size $70$), and the $10$ blocks of degree $d-1=14$ ($S_{1,\pi}$) have total size $287$, for $971$ pivots across $30$ blocks per polytope ($2{,}913$ pivots across $90$ blocks total).
+
+To certify $P(z) < 0$ on the unbounded tail $\|z\|^2 \ge R_{\mathrm{tail}}^2$, we constructed each witness offline via a feasibility analytic-center SDP in Clarabel~\cite{Clarabel} enforcing strict interiority ($W_\pi, S_{1,\pi}, S_{2,\pi} \succ 0$ and $f(x_j) \le -\mu$ on an adaptively separated point set in the Weyl chamber). Rounding $W_\pi$ and $S_{1,\pi}$ to exact rationals with denominator $\mathrm{DEN} = 10^{14}$, we computed the exact rational polynomial residual $r(z) = P(z) + (\|z\|^2 - R_{\mathrm{tail}}^2) Q_1(z) + Q_2(z)$ in $\Q[z_1,z_2,z_3]^{\Oh}$, selected $M = 174$ well-conditioned symmetric matrix entries of $S_2$ via pivoted QR, and inverted the resulting $174 \times 174$ rational linear system exactly in $\Q$ to absorb $r(z)$ into $S_2$. This produces the exact polynomial identity
+\begin{equation}\label{eq:tail-sos}
+  P(z) + (\|z\|^2 - R_{\mathrm{tail}}^2)\, Q_1(z) + Q_2(z) \;\equiv\; 0 \qquad \text{in } \Q[z_1, z_2, z_3].
+\end{equation}
+Since $W_\pi, S_{1,\pi}, S_{2,\pi} \succ 0$ implies $\widehat{P}(w) \ge 0$ everywhere and $Q_1(z) \ge 0$, $Q_2(z) > 0$ for all $z \in \R^3$ (as the constant monomial $1$ appears in the $A_{1g}$ block of $S_2$), identity~\eqref{eq:tail-sos} immediately proves $P(z) < 0$ for all $\|z\|^2 \ge R_{\mathrm{tail}}^2$.
+
+\subsection{Pure-Polynomial Dyadic Even-Hermite Basis}
+Because $P(z) \in \Q[z_1^2, z_2^2, z_3^2]$ is even in each coordinate, we convert $P(z)$ exactly in $\Q$ into the dyadic even-Hermite polynomial basis $q_k(t) := H_{2k}(\sqrt{2}z) / D_{2k}$ where $t = z^2$. Applying the standard Hermite recurrence twice gives the exact even-index recurrence
+\begin{equation}\label{eq:even-hermite-rec}
+  q_0(t) = 1, \quad q_1(t) = \alpha_0 t - \beta_0, \quad
+  q_{k+1}(t) = (\alpha_k t - \beta_k) q_k(t) - \gamma_k q_{k-1}(t) \quad (1 \le k < 15),
+\end{equation}
+where $\alpha_k = 8 D_{2k}/D_{2k+2}$ and $\beta_k = (8k+2) D_{2k}/D_{2k+2}$ for $0 \le k < 15$, while $\gamma_0 = 0$ and $\gamma_k = 8k(2k-1) D_{2k-2}/D_{2k+2}$ for $1 \le k < 15$. Since $D_{2k}$ is a power of two, every $\alpha_k, \beta_k, \gamma_k$ ($0 \le k < 15$) is an \emph{exact IEEE-754 binary64 dyadic rational} with zero representation error. Thus $P(z) < 0 \iff P(z) e^{-\|z\|^2} < 0$ can be certified directly in pure polynomial arithmetic with zero calls to $\exp(\cdot)$ and zero transcendental constants.
+
+\section{Three-Layer Verification Architecture}
+
+\subsection{Layer 1: Exact Rational Verifier and \texorpdfstring{$54^3$}{54\textasciicircum 3} Gauss--Hermite Cross-Check}
+A standalone, zero-dependency Python stdlib script (\texttt{verify\_exact\_translative.py}, rejecting \texttt{-O}/\texttt{-OO} and duplicate JSON keys via \texttt{object\_pairs\_hook}, and pinning $d=15$, $\deg=30$, $\mathrm{DEN}=10^{14}$, body/filename association, tail multipliers, and target 9-digit ceilings) independently verifies all seven exact-$\Q$ gates for each polytope: (1) a strict line-by-line canonical ASCII header grammar (rejecting non-ASCII bytes, \texttt{/*}, vertical tabs, injected macros, octal term indices, and negative square-root divisors) together with outward binary64 enclosure checks on all $816$ terms and geometry constants and byte-for-byte parity with canonical header regeneration, (2) exact rational $LDL^T$ factorization ($L D L^T = M$, $D_k > 0$) on all $30$ blocks ($971$ pivots), (3) independent Fourier reconstruction of all $174$ monomials from $W_{\mathrm{int}}$, (4) exact zero residual in~\eqref{eq:tail-sos}, (5) exact round-trip equivalence between monomial and even-Hermite coefficients, (6) Machin's formula $\pi > 16\arctan_{\mathrm{lo}}(1/5) - 4\arctan_{\mathrm{hi}}(1/239)$ yielding $\pi_{3/2,\mathrm{lo}}^2 < \pi_{\mathrm{lo}}^3$, positive $\sqrt{2}$ bracket, exact volumes, positive $0 < \text{bound} < 1$, and exact 9-digit ceilings, and (7) exact negativity in $\Q$ (and in $\Q(\sqrt{2})$ for the algebraic boundary points of $K_{\mathrm{tc}}$) at genuine optimal lattice-contact representatives, facet centers, edge midpoints, and vertices.
+
+As an independent numerical cross-check of the Fourier algebra, the quadrature verifier (\texttt{verify\_\allowbreak quadrature\_\allowbreak crosscheck.py}) evaluates the continuous 3D inverse Fourier integral $\calF^{-1}[\widehat{P}(\sqrt{\pi}\cdot) e^{-\pi\|\cdot\|^2}](x)$ directly via real-axis $54^3 = 157{,}464$-node tensor Gauss--Hermite quadrature without using Lemma~\ref{lem:fourier-prod}, comparing Gaussian-weighted values $f(x) = P(\sqrt{\pi}x)e^{-\pi\|x\|^2}$ under enforced acceptance gates $\min_{\mathrm{grid}} \widehat{P} \ge -10^{-10}$ and $\max |f_{\mathrm{quad}} - f_{\mathrm{cert}}| < 10^{-10}$. In the archived verification run (\texttt{logs/quadrature\_54cubed.log}, Python~3.13.12, NumPy~2.5.5, Darwin \texttt{arm64}), $\min_{\mathrm{grid}} \widehat{P} \ge +1.519 \times 10^{-4}$ and the maximum discrepancy against the certified even-Hermite polynomial is $\le 2.665 \times 10^{-15}$ across all three bodies (minor last-ulp differences of order $10^{-15}$ across Python/NumPy builds are expected from floating-point accumulation and remain five orders of magnitude below the enforced $10^{-10}$ gate).
+
+\subsection{Layer 2: Pure-\texorpdfstring{\texttt{Init}}{Init} Lean~4 Certificate Kernel}
+To certify positive-definiteness of matrices up to size $70 \times 70$ inside Lean~4's trusted kernel (\texttt{v4.33.1}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) without multi-thousand-bit Bareiss determinant blowup, we prove the following exact Cholesky plus diagonally-dominant remainder criterion in \texttt{ExactPD.lean}.
+
+\begin{lemma}[Exact Cholesky + Diagonally-Dominant Remainder]\label{lem:chol-dd}
+Let $M \in \Q^{n \times n}$ be symmetric, let $R \in \Z^{n \times n}$, let $S \in \Z_{>0}$, and define the exact residual $E := M - S^{-2} R R^T$. If $E$ is strictly diagonally dominant ($E_{ii} > \sum_{j \ne i} |E_{ij}|$ for every $1 \le i \le n$), then $v^T M v > 0$ for all nonzero $v \in \Q^n$.
+\end{lemma}
+
+\begin{proof}
+For any $v \in \Q^n$, $v^T (S^{-2} R R^T) v = S^{-2} \sum_{k=1}^n \bigl(\sum_{i=1}^n R_{ik} v_i\bigr)^2 \ge 0$. Moreover, since $2 e x y \ge -|e|(x^2 + y^2)$ for all $e, x, y \in \Q$ and $E_{ij} = E_{ji}$,
+\[
+  v^T E v \;=\; \sum_{i=1}^n E_{ii} v_i^2 + \frac{1}{2}\sum_{i \ne j} (E_{ij} v_i v_j + E_{ji} v_j v_i)
+  \;\ge\; \sum_{i=1}^n \Bigl(E_{ii} - \sum_{j \ne i} |E_{ij}|\Bigr) v_i^2,
+\]
+which is strictly positive whenever $v \ne 0$.
+\end{proof}
+
+With $S = 2^{46}$, all $90$ Gram blocks across all three polytopes satisfy $\max_i (\sum_{j \ne i} |E_{ij}| / E_{ii}) < 7.08 \times 10^{-4} \ll 1$ (maximum $\approx 7.07595 \times 10^{-4}$ in row~$0$ of $W_{T_{1u}}$ for $K_{\mathrm{tc}}$). Our Lean~4 package \texttt{Translative3DV1} formally proves Lemma~\ref{lem:chol-dd} (for integer and rational-pair matrices) and assembles the master witness theorem \texttt{translative\_\allowbreak 3d\_\allowbreak master\_\allowbreak witness} conjoining: (a) strict positive-definiteness of all $90$ emitted Gram blocks (with total matrix dimension $2{,}913$ summed directly from the Lean matrix list lengths), (b) coefficientwise zero-sum verification and length checks across all $522 = 3 \times 174$ tail-SOS entries via \texttt{checkPolySumZero\_\allowbreak sound}, and (c) exact rational arithmetic for the Machin partial sums, parameter positivity, positive $\sqrt{2}$ bracket, volume formulas, $R_{\mathrm{tail}}^2 > R_{\mathrm{poly}}^2$, exact bound identities, tight 9-digit ceilings, and prior-art comparisons. All modules pass \texttt{lake --wfail build}, programmatic axiom allowlist enforcement (\texttt{lean/verify\_axioms.py}, which parses all $118$ \texttt{\#print axioms} declarations in \texttt{check\_axioms.lean} and fails closed on any axiom outside \texttt{\{propext, Classical.choice, Quot.sound\}}), and fresh kernel replay via \texttt{lake env leanchecker --fresh Translative3DV1}; the full transcript is archived in \texttt{logs/lean\_v4\_33\_1\_transcript.log}.
+
+\paragraph{Explicit Scope Boundary of the Lean Layer.}
+The Lean~4 package formalizes the rational certificate layer listed above over emitted integer/rational data, not an end-to-end real-analytic formalization of packing density. Specifically, the following components remain outside Lean and are established by the proofs in Sections~2--4 together with Layers~1 and~3: the analytic Cohn--Elkies theorem (Theorem~\ref{thm:ce}), the geometric difference-body identity (Proposition~\ref{prop:tet-co}), the alternating-series remainder linking Machin's rational partial sums to real $\pi$, the Fourier and Gram polynomial expansion mapping $W, S_1, S_2$ to the emitted coefficient vectors \texttt{polyP}, \texttt{polySQ1}, \texttt{polyQ2} (verified independently in exact $\Q$ by Layer~1), and the compact-domain 3D negativity proof on $\Omega$ (verified by Layer~3).
+
+\subsection{Layer 3: Zero-FMA Hardware \texorpdfstring{\texttt{FE\_UPWARD}}{FE\_UPWARD} C++17 3D Certifier}
+It remains to certify $P(z) < 0$ on the compact Weyl-chamber exterior
+\[
+  \Omega \;=\; \calW \cap (\R^3 \setminus \interior(D_z)) \cap \{\|z\|^2 \le R_{\mathrm{tail}}^2\},
+  \qquad \calW = \{0 \le z_3 \le z_2 \le z_1\}.
+\]
+
+\begin{lemma}[IEEE-754 \texttt{FE\_UPWARD} Outward Arithmetic and Gradual Underflow]\label{lem:fe-upward}
+Suppose an IEEE-754 binary64 processor executes with \texttt{FLT\_EVAL\_METHOD == 0}, zero fused multiply-add (FMA) instructions or library calls, rounding mode \texttt{FE\_UPWARD} active, gradual underflow enabled (neither flush-to-zero \texttt{FTZ} nor denormals-are-zero \texttt{DAZ}), and no \texttt{FE\_INVALID}, \texttt{FE\_DIVBYZERO}, or \texttt{FE\_OVERFLOW} exceptions raised. Then for all finite binary64 operands $a, b$ (with $b \ne 0$ for division), the hardware operations $\mathrm{add\_up}(a,b)=a+b$, $\mathrm{add\_dn}(a,b)=-((-a)+(-b))$, $\mathrm{sub\_up}(a,b)=a-b$, $\mathrm{sub\_dn}(a,b)=-(b-a)$, $\mathrm{mul\_up}(a,b)=ab$, $\mathrm{mul\_dn}(a,b)=-((-a)b)$, $\mathrm{div\_up}(a,b)=a/b$, and $\mathrm{div\_dn}(a,b)=-((-a)/b)$ satisfy $\mathrm{op\_dn}(a,b) \le a \circ b \le \mathrm{op\_up}(a,b)$ identically in $\R$, including across the entire subnormal range.
+\end{lemma}
+
+Because \texttt{DAZ} or \texttt{FTZ} processor flags silently break outward rounding for subnormals, every worker thread of the C++17 certifier executes \texttt{fesetround(FE\_UPWARD)} followed immediately by an integer-bit-representation guard \texttt{gradual\_underflow\_ok()} that tests subnormal-to-normal scaling ($2^{-1074} \cdot 2^{52} = 2^{-1022}$), normal-to-subnormal halving ($2^{-1022} \cdot \frac{1}{2} = 2^{-1023}$), and directed underflow in both signs ($2^{-1074} \cdot \frac{1}{2} \uparrow 2^{-1074}$ and $-((-2^{-1074})\cdot\frac{1}{2}) = 0$), aborting immediately if any bit deviates. Startup validation inside \texttt{certify\_translative\_3d.cpp} also enforces sorted, unique, complete term indices and strict hardware outward square-root enclosures (\texttt{mul\_up(lo,lo) <= target\_lo} and \texttt{mul\_dn(hi,hi) >= target\_hi} for $\sqrt{2}$, $\sqrt{3}$, and $R_{\mathrm{tail}}$) before any branch-and-bound work begins, and checks \texttt{fread}/\texttt{fputs}/\texttt{fclose} I/O return codes during hashing and log emission. Zero FMA usage in each compiled target executable and its named undefined imports is verified by \texttt{audit\_fma.py}, which inspects \texttt{objdump -d} disassembly (rejecting x86 FMA3/FMA4 and AVX-512 FP16 complex \texttt{vfcmaddcph}/\texttt{vfcmaddcsh}, AArch64 \texttt{fmadd}/\texttt{fmla}/\texttt{fcmla}/\texttt{fmmla}, and any undecoded \texttt{<unknown>}/\texttt{.long}/\texttt{(bad)} instructions) together with undefined symbol tables (\texttt{nm -u} / \texttt{nm -D -u}, rejecting all IEC~60559 FMA symbols including \texttt{fmaf64} and \texttt{f32fmaf64}); this audit applies to the decoded target binaries and their named imports rather than internal instructions of dynamically loaded system libraries.
+
+\paragraph{Factored 3D Taylor-Model Evaluation.}
+On any axis-aligned enclosing box $[z_{\mathrm{lo}}, z_{\mathrm{hi}}] \subset \R_{\ge 0}^3$, we compute $t_i = z_i^2 \in [t_{i,\mathrm{lo}}, t_{i,\mathrm{hi}}]$ centered at $t_{i,0}$ with half-width $\Delta t_i$, propagate a 1D order-4 interval Taylor model through the $15$-step dyadic recurrence~\eqref{eq:even-hermite-rec} to eliminate recurrence wrapping, reduce each $q_k(t_{i,0} + \Delta t_i u_i)$ to a normalized 1D order-2 Taylor model on $u_i \in [-1,1]$, and contract the $816$ polynomial terms in three factored stages ($k_3 \to k_2 \to k_1$) into a 3D quadratic Taylor model
+\[
+  P(z) \;\in\; c_0 + \sum_{i=1}^3 c_i u_i + \sum_{i=1}^3 c_{ii} u_i^2 + \sum_{1 \le i < j \le 3} c_{ij} u_i u_j + [-R, R].
+\]
+Each diagonal quadratic $c_i u_i + c_{ii} u_i^2$ is maximized sharply on $[-1,1]$ (capturing concave maxima at lattice-contact points).
+
+\paragraph{Zero-Gap 2-Chart Facet-Aligned Coverage and Tangent-Lagrange Relaxation.}
+For $K_{\mathrm{co}}$ and $K_{\mathrm{tc}}$, $\Omega$ is covered with zero gap by two overlapping charts: Chart~0 (\texttt{zbox}: $z_1 \in [h_{1,\mathrm{lo}}, R_{\mathrm{tail,hi}}]$) and Chart~1 (\texttt{sbox} in coordinates $(s, z_2, z_3)$ with $s = z_1+z_2+z_3 \in [h_{2,\mathrm{lo}}, \sqrt{3} R_{\mathrm{tail,hi}}]$ and $z_1 \le h_{1,\mathrm{hi}}$). For $K_{\mathrm{oct}}$, Chart~0 is the facet-aligned collar \texttt{sbox} $s \in [R_{\mathrm{poly,lo}}, c]$ and Chart~1 is the bulk \texttt{zbox} $z_1+z_2+z_3 \ge c$, where both charts share the exact binary64 split constant $c = \texttt{CERT\_SCUT.lo}$ (the lower binary64 endpoint of the design threshold $1.05 R_{\mathrm{poly}}$) so the two regions meet with zero gap. On \texttt{sbox} boxes where $z_1+z_2+z_3 \ge s_{\mathrm{lo}}$, naive axis-aligned enclosing boxes protrude inside the facet $s = s_{\mathrm{lo}}$ where $P > 0$; the following elementary lemma eliminates this linear protrusion completely.
+
+\begin{lemma}[Exact Tangent-Lagrange Facet Relaxation]\label{lem:tangent-lagrange}
+Let $0 \le a_i \le b_i$ with $s_{0,i} = \frac{a_i+b_i}{2} > 0$, and write $z_i^2 = t_{i,0} + \Delta t_i u_i$ for $z_i \in [a_i, b_i]$ ($u_i \in [-1,1]$). Then for every $z \in \prod_{i=1}^3 [a_i, b_i]$ satisfying $z_1 + z_2 + z_3 \ge s_{\mathrm{lo}}$ and every $\lambda \ge 0$,
+\[
+  P(z) \;\le\; P(z) + \lambda\Bigl(\sum_{i=1}^3 \frac{s_{0,i}^2 + t_{i,0}}{2 s_{0,i}} - s_{\mathrm{lo}}\Bigr)
+  + \sum_{i=1}^3 \lambda \frac{\Delta t_i}{2 s_{0,i}}\, u_i.
+\]
+\end{lemma}
+
+\begin{proof}
+For every $z_i \ge 0$ and $s_{0,i} > 0$, $(s_{0,i} - z_i)^2 \ge 0$ rearranges to $z_i \le \frac{s_{0,i}^2 + z_i^2}{2 s_{0,i}} = \frac{s_{0,i}^2 + t_{i,0}}{2 s_{0,i}} + \frac{\Delta t_i}{2 s_{0,i}} u_i$. Since $\lambda \ge 0$ and $z_1 + z_2 + z_3 - s_{\mathrm{lo}} \ge 0$, we have $P(z) \le P(z) + \lambda(z_1 + z_2 + z_3 - s_{\mathrm{lo}})$, and substituting the upper bound for each $z_i$ completes the proof.
+\end{proof}
+
+Choosing $\lambda > 0$ to cancel the inward linear gradient of $P$ along the facet reduces the octahedron branch-and-bound tree from $23{,}467{,}343$ evaluated leaves ($7{,}532$ geometric prunes) to $7{,}941$ evaluated leaves ($670$ geometric prunes)---a $2{,}955\times$ reduction in evaluated leaves with zero loss of rigor. Every root chart carries exact dyadic mass $2^{64}$ in \texttt{unsigned \_\_int128}, halved at each bisection and summed across all certified and geometrically pruned leaves; the certifier enforces exact conservation $\mathrm{mass} = 2 \cdot 2^{64}$ (\texttt{tree\_ok=1}).
+
+\section{Verification Receipts and Discussion}
+
+Table~\ref{tab:receipts} summarizes the archived verification receipts matching \texttt{logs/\allowbreak cert\_*\_d15.log}, \texttt{logs/\allowbreak FMA\_*.log}, \texttt{logs/\allowbreak quadrature\_\allowbreak 54cubed.log}, and \texttt{logs/\allowbreak lean\_\allowbreak v4\_\allowbreak 33\_\allowbreak 1\_\allowbreak transcript.log}. Because compiled executables are not shipped in the source release, the \texttt{bin\_sha256} entries in \texttt{logs/\allowbreak cert\_*\_d15.log} (matching \texttt{logs/\allowbreak FMA\_*.log}) serve as recorded build provenance; authoritative verification via \texttt{make verify-all} compiles fresh executables from scratch, audits them with \texttt{audit\_fma.py}, binds \texttt{bin\_sha256} directly via \texttt{--bin-dir}, and enforces exact deterministic parity of all leaf counts, depths, masses, and \texttt{worst\_ub} values against the archived logs via \texttt{--compare-logdir} (verified identically under both Apple Clang and GNU GCC~15). In addition to the positive verification runs and external \texttt{\#include} soundness harnesses (covering deterministic coordinate-tie, zero-coordinate, vertex, edge, chart-seam, outer-sphere, and NaN/Inf predicate checks plus $25{,}600$ TM2 samples and $10{,}000$ random $\Omega$ samples per body), our automated negative-control suite (\texttt{test\_\allowbreak negative\_\allowbreak controls.py}) confirms that all $42$ hostile perturbations on \texttt{arm64} ($41$ on \texttt{x86\_64}) fail closed with exact expected diagnostics, including $0.4\%$ inward body perturbations on every polytope, upward polynomial shifts, corrupted PSD blocks, broken tail-SOS identities, shrunk header intervals, canonical ASCII grammar injections (\texttt{/*}, prepended and same-line-count \texttt{\#define}, vertical tabs, octal term indices \texttt{010}--\texttt{015}, negative $\sqrt{2}$ divisors, and invalid singleton $R_{\mathrm{tail}}/\sqrt{2}/\sqrt{3}$ enclosures), duplicate JSON key injections, real compiled \texttt{std::fma} and AArch64 \texttt{fcmla.2d} binaries rejected by \texttt{audit\_fma.py}, tampered, impossible-leaf-count, and lossy-decimal logs (including \texttt{wall\_s=-1e-500}), negative upper $\sqrt{2}$ endpoint mutations in both Layer~1 and the Lean generator, nonexistent \texttt{--logdir}, and Python \texttt{-O} execution.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Body ($d=15$) & Pivots & Tail-SOS & $54^3$ Quad.\ Obs. & Eval / Geom (Total) & Depth & Approx.\ Worst $\mathrm{ub}$ & C++ (8t) \\
+\midrule
+Cuboct.\ / Tet. & $971/971$ & $174/174 = 0$ & $2.11 \times 10^{-15}$ & $3{,}067 / 135\ (3{,}202)$ & $24$ & $\approx -4.635 \times 10^{-8}$ & $0.0118$\,s \\
+Octahedron & $971/971$ & $174/174 = 0$ & $2.67 \times 10^{-15}$ & $7{,}941 / 670\ (8{,}611)$ & $21$ & $\approx -4.034 \times 10^{-7}$ & $0.0197$\,s \\
+Trunc.\ Cube & $971/971$ & $174/174 = 0$ & $1.44 \times 10^{-15}$ & $2{,}378 / 126\ (2{,}504)$ & $19$ & $\approx -1.046 \times 10^{-5}$ & $0.0089$\,s \\
+\bottomrule
+\end{tabular}
+\caption{Verification receipts at degree $2d=30$. Columns~2--3 report exact-$\Q$ and Lean~4 \texttt{v4.33.1} checks (transcript in \texttt{logs/lean\_v4\_33\_1\_transcript.log}); Column~4 reports observed Gaussian-weighted $54^3$ Gauss--Hermite quadrature discrepancies (archived in \texttt{logs/quadrature\_54cubed.log}, Python~3.13.12 / NumPy~2.5.5, enforced gate $< 10^{-10}$); Columns~5--8 report the C++17 3D branch-and-bound phase archived in \texttt{logs/cert\_*\_d15.log} (total $40.4$\,ms on $8$ threads, Apple Silicon M4 Max, Apple Clang; exact 10-digit \texttt{worst\_ub} values $-4.634542717 \times 10^{-8}$, $-4.033698138 \times 10^{-7}$, and $-1.045979677 \times 10^{-5}$; \texttt{tree\_ok=1}, \texttt{gradual\_underflow\_ok=1}, $0$ undecoded instructions, $0$ FMA instructions, and $0$ FMA imports in \texttt{logs/FMA\_*.log}).}
+\label{tab:receipts}
+\end{table}
+
+\begin{remark}[Near-Tightness of the Cohn--Elkies Bound for Regular Tetrahedra]
+In our offline float64 SDP discovery runs (outside the certified proof artifacts), the unperturbed degree-$30$ Cohn--Elkies objective for the regular tetrahedron is $\approx 0.367422558$, sitting only $\approx 7.56 \times 10^{-5}$ above Groemer and Hoylman's lattice packing density $18/49 \approx 0.367346939$ (and our certified strict-interior bound $0.367565074$ sits within $2.19 \times 10^{-4}$, approximately $2.181 \times 10^{-4}$). This extraordinary proximity raises a compelling theoretical question: does the sequence of optimal $\Oh$-invariant Cohn--Elkies translative bounds for the regular tetrahedron and cuboctahedron converge asymptotically to the exact lattice optimum $18/49$ (respectively $45/49$) as $d \to \infty$?
+\end{remark}
+
+\begin{remark}[Uncertified Outlook for Icosahedral Solids]
+Preliminary offline floating-point experiments (outside the certified release) in an $I_h$-invariant Laguerre--harmonic basis at degree $30$ yield uncertified translative candidates of $\approx 0.9169$ for the regular dodecahedron ($\delta_L = \frac{5+\sqrt{5}}{8} \approx 0.9045$) and $\approx 0.8770$ for the regular icosahedron ($\delta_L \approx 0.8364$). Because those $I_h$ computations currently rely on numerical Serre projectors rather than an exact $\Q(\sqrt{5})$ polynomial basis, we deliberately exclude them from Theorem~\ref{thm:main} and leave their exact $\Q(\sqrt{5})$ and Lean~4 formalization to future work.
+\end{remark}
+
+\begin{thebibliography}{12}
+\bibitem{BetkeHenk2000}
+U.~Betke and M.~Henk, \emph{Densest lattice packings of 3-polytopes}, Comput.\ Geom.\ \textbf{16} (2000), no.~3, 157--186.
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies, \emph{New upper bounds on sphere packings I}, Ann.\ of Math.\ (2) \textbf{157} (2003), no.~2, 689--714.
+
+\bibitem{DostertThesis}
+M.~Dostert, \emph{Geometric Packings of Non-Spherical Shapes}, Ph.D.\ dissertation, Universit\"at zu K\"oln, 2017.
+
+\bibitem{Dostert2017}
+M.~Dostert, C.~Guzm\'an, F.~M.\ de Oliveira Filho, and F.~Vallentin, \emph{New upper bounds for the density of translative packings of three-dimensional convex bodies with tetrahedral symmetry}, Discrete Comput.\ Geom.\ \textbf{58} (2017), no.~2, 449--481.
+
+\bibitem{Clarabel}
+P.~J.\ Goulart and Y.~Chen, \emph{Clarabel: An interior-point solver for conic programs with quadratic objectives}, arXiv:2405.12762, 2024.
+
+\bibitem{Groemer1962}
+H.~Groemer, \emph{\"Uber die dichteste gitterf\"ormige Lagerung kongruenter Tetraeder}, Monatsh.\ Math.\ \textbf{66} (1962), 12--15.
+
+\bibitem{Houlberg2026Oct}
+A.~Houlberg, \emph{A zero-inflation upper bound $\delta_{\mathrm{pack}}(O) \le 0.972854901$ for congruent packings of regular octahedra in $\mathbb{R}^3$}, preprint, 2026, Zenodo \href{https://doi.org/10.5281/zenodo.25448100}{\texttt{10.5281/zenodo.25448100}}, \href{https://aixiv.online/abs/2612.07821}{\texttt{aiXiv:2612.07821}}.
+
+\bibitem{Houlberg2026Co}
+A.~Houlberg, \emph{A macroscopic congruent packing upper bound $\delta_{\mathrm{pack}}(K_{\mathrm{co}}) \le 0.960157007$ for regular cuboctahedra in $\mathbb{R}^3$}, preprint, 2026, Zenodo \href{https://doi.org/10.5281/zenodo.25485097}{\texttt{10.5281/zenodo.25485097}}, \href{https://aixiv.online/abs/2612.08209}{\texttt{aiXiv:2612.08209}}.
+
+\bibitem{Hoylman1970}
+D.~J.\ Hoylman, \emph{The densest lattice packing of tetrahedra}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{76} (1970), 135--137.
+
+\bibitem{Minkowski1904}
+H.~Minkowski, \emph{Dichteste gitterf\"ormige Lagerung kongruenter K\"orper}, Nachr.\ Ges.\ Wiss.\ G\"ottingen Math.-Phys.\ Kl.\ (1904), 311--355.
+
+\bibitem{Putz2016}
+A.~P\"utz, \emph{Translative packings of convex bodies and finite reflection groups}, Master's thesis, Universit\"at zu K\"oln, 2016 (cited via~\cite[Table~3.3]{DostertThesis}).
+
+\bibitem{Zong2014}
+C.~Zong, \emph{On the translative packing densities of tetrahedra and cuboctahedra}, Adv.\ Math.\ \textbf{260} (2014), 130--190.
+\end{thebibliography}
+
+\end{document}
