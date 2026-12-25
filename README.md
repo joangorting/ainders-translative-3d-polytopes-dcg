@@ -59,3 +59,7 @@ make paper
 - `paper/`: Self-contained Tectonic LaTeX manuscript (`translative_3d_polytopes_v1.tex`) and deterministically compiled PDF (`translative_3d_polytopes_v1.pdf`).
 - `LICENSE`: MIT License (code, scripts, witness data, and Lean 4 formalization; manuscript text and tables under CC BY 4.0).
 - `SHA256SUMS.txt`: Complete cryptographic manifest of every file in the release.
+
+## AI-Assisted Research & Verification Disclosure
+
+This work was conducted by **Anders Houlberg** (Research Lead, Ainders Math Lab, Copenhagen, Denmark) using Ainders Math Lab's AI-assisted mathematical research and formal-verification workflow, covering literature analysis, search-heuristic engineering, formalization, code synthesis, and independent multi-model adversarial review. Every mathematical claim and certificate in this repository is independently machine-checked by formal proof kernels and/or deterministic external verifiers, and the human author takes full responsibility for the release.
